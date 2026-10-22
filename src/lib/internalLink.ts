@@ -30,7 +30,8 @@ export enum INTERNAL_LINK_TYPE {
   CONTACTS,
   CHATS,
   CONFERENCE_CALL,
-  ADD_AI_STYLE
+  ADD_AI_STYLE,
+  CONTACT_TOKEN
 };
 
 export type InternalLink =
@@ -61,7 +62,8 @@ export type InternalLink =
   InternalLink.InternalLinkContacts |
   InternalLink.InternalLinkChats |
   InternalLink.InternalLinkConferenceCall |
-  InternalLink.InternalLinkAddAiStyle;
+  InternalLink.InternalLinkAddAiStyle |
+  InternalLink.InternalLinkContactToken;
 
 export namespace InternalLink {
   export interface InternalLinkMessage {
@@ -111,6 +113,11 @@ export namespace InternalLink {
     livestream?: string,
     videochat?: string,
     voicechat?: string
+  }
+
+  export interface InternalLinkContactToken {
+    _: INTERNAL_LINK_TYPE.CONTACT_TOKEN,
+    token: string
   }
 
   export interface InternalLinkUserPhoneNumber {
@@ -278,4 +285,5 @@ export type InternalLinkTypeMap = {
   [INTERNAL_LINK_TYPE.CHATS]: InternalLink.InternalLinkChats,
   [INTERNAL_LINK_TYPE.CONFERENCE_CALL]: InternalLink.InternalLinkConferenceCall,
   [INTERNAL_LINK_TYPE.ADD_AI_STYLE]: InternalLink.InternalLinkAddAiStyle,
+  [INTERNAL_LINK_TYPE.CONTACT_TOKEN]: InternalLink.InternalLinkContactToken,
 };

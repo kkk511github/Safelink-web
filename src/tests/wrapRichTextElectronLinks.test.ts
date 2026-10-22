@@ -110,6 +110,23 @@ describe('wrapRichText external links', () => {
     expect(anchor.getAttribute('target')).toBeNull();
   });
 
+  test.each([
+    ['https://safelink.chat/contact/opaque-token', 'contact'],
+    ['https://www.safelink.chat/contact/opaque-token', 'contact'],
+    ['tg://contact?token=opaque-token', 'tg_contact'],
+    ['safelink://contact?token=opaque-token', 'tg_contact']
+  ])('renders a temporary profile URL with its native handler: %s', (url, handler) => {
+    vi.stubGlobal(handler, vi.fn());
+
+    const anchor = wrapUrlEntity(url);
+    expect(anchor.getAttribute('onclick')).toBe(handler + '(this)');
+    expect(anchor.getAttribute('target')).toBeNull();
+
+    const textAnchor = wrapTextUrlEntity('View profile', url);
+    expect(textAnchor.getAttribute('onclick')).toBe(handler + '(this)');
+    expect(textAnchor.getAttribute('target')).toBeNull();
+  });
+
   test('a link the URL parser rejects still renders as an external link', () => {
     vi.stubGlobal('im', vi.fn());
 

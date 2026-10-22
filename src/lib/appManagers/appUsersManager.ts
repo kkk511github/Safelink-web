@@ -416,10 +416,21 @@ export class AppUsersManager extends AppManager {
     });
   }
 
-  // One-time `t.me/contact/<token>` link to add the current user as a contact —
-  // used by the My QR popup when you have no username (mirrors iOS).
+  // Expiring profile link, also available to users without a username.
+  // Resolving it does not add a contact or share a phone number.
   public exportContactToken() {
     return this.apiManager.invokeApiSingle('contacts.exportContactToken', {});
+  }
+
+  public importContactToken(token: string) {
+    return this.apiManager.invokeApiSingleProcess({
+      method: 'contacts.importContactToken',
+      params: {token},
+      processResult: (user) => {
+        this.saveApiUser(user);
+        return user._ === 'user' ? this.getUser(user.id) : user;
+      }
+    });
   }
 
   private pushContact(id: UserId) {

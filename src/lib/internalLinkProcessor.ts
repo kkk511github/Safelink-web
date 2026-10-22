@@ -72,6 +72,7 @@ export class InternalLinkProcessor {
   protected managers: AppManagers;
   private processingAddAiStyleSlugs: Set<string> = new Set();
   private tagSearchVersion = 0;
+  private contactLinkVersion = 0;
 
   private showUsernameResolveError(err: ApiError) {
     if(err.type === 'USERNAME_NOT_OCCUPIED') {
@@ -83,6 +84,7 @@ export class InternalLinkProcessor {
 
   public construct(managers: AppManagers) {
     this.managers = managers;
+    ++this.contactLinkVersion;
 
     // a middle click never reaches an anchor's inline `onclick`, so the alert below is wired to it
     // separately — otherwise the masked link opens in a new tab with nothing asked
@@ -253,6 +255,30 @@ export class InternalLinkProcessor {
         };
 
         return this.processInternalLink(link);
+      }
+    });
+
+    // Temporary profile links resolve a user without adding a contact or
+    // sharing either user's phone number.
+    addAnchorListener<{pathnameParams: ['contact', string]}>({
+      name: 'contact',
+      callback: ({pathnameParams}) => {
+        let token = '';
+        if(pathnameParams.length === 2) {
+          try {
+            token = decodeURIComponent(pathnameParams[1]);
+          } catch{}
+        }
+
+        return this.processInternalLink({_: INTERNAL_LINK_TYPE.CONTACT_TOKEN, token});
+      }
+    });
+
+    addAnchorListener<{uriParams: {token?: string}}>({
+      name: 'contact',
+      protocol: 'tg',
+      callback: ({uriParams}) => {
+        return this.processInternalLink({_: INTERNAL_LINK_TYPE.CONTACT_TOKEN, token: uriParams.token});
       }
     });
 
@@ -1268,6 +1294,38 @@ export class InternalLinkProcessor {
     }
   };
 
+  public processContactTokenLink = async(link: InternalLink.InternalLinkContactToken) => {
+    const version = ++this.contactLinkVersion;
+    const managers = this.managers;
+    const myId = rootScope.myId;
+    const isCurrent = () => version === this.contactLinkVersion &&
+      managers === this.managers && myId === rootScope.myId;
+
+    if(!link.token) {
+      toastNew({langPackKey: 'Link.Invalid'});
+      return;
+    }
+
+    try {
+      const user = await managers.appUsersManager.importContactToken(link.token);
+      if(!isCurrent()) return;
+      if(user._ !== 'user' || user.pFlags.deleted) {
+        toastNew({langPackKey: 'Link.Invalid'});
+        return;
+      }
+
+      const peerId = user.id.toPeerId(false);
+      await appImManager.setInnerPeer({peerId});
+      if(!isCurrent() || appImManager.chat.peerId !== peerId) return;
+      await appSidebarRight.toggleSidebar(true, true);
+    } catch(err) {
+      if(!isCurrent()) return;
+      toastNew({
+        langPackKey: (err as ApiError).type === 'IMPORT_TOKEN_INVALID' ? 'Link.Invalid' : 'Error.AnError'
+      });
+    }
+  };
+
   public processUserPhoneNumberLink = (link: InternalLink.InternalLinkUserPhoneNumber) => {
     return this.managers.appUsersManager.resolvePhone(link.phone).then((user) => {
       return appImManager.setInnerPeer({
@@ -1656,7 +1714,8 @@ export class InternalLinkProcessor {
       [INTERNAL_LINK_TYPE.STORY_ALBUM]: this.processStoryAlbumLink,
       [INTERNAL_LINK_TYPE.INSTANT_VIEW]: this.processInstantViewLink,
       [INTERNAL_LINK_TYPE.CONFERENCE_CALL]: this.processConferenceCallLink,
-      [INTERNAL_LINK_TYPE.ADD_AI_STYLE]: this.processAddAiStyleLink
+      [INTERNAL_LINK_TYPE.ADD_AI_STYLE]: this.processAddAiStyleLink,
+      [INTERNAL_LINK_TYPE.CONTACT_TOKEN]: this.processContactTokenLink
     };
 
     const processor = map[link._];

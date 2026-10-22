@@ -1943,7 +1943,6 @@ export class AppImManager extends EventListenerBase<{
 
     const splitted = hash.split('?');
     const params = parseUriParams(hash, splitted);
-    this.log('hashchange', hash, splitted[0], params);
     if(!hash) {
       return;
     }
@@ -1953,6 +1952,8 @@ export class AppImManager extends EventListenerBase<{
       this.openUrl(params.tgaddr);
       return;
     }
+
+    this.log('hashchange', hash, splitted[0], params);
 
     switch(splitted[0]) {
       default: {

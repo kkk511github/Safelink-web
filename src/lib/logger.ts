@@ -3,6 +3,7 @@ import {IS_FIREFOX, IS_SAFARI} from '@environment/userAgent';
 import {IS_SERVICE_WORKER, IS_WEB_WORKER} from '@helpers/context';
 import dT from '@helpers/dT';
 import {capture} from '@lib/debug/logsBuffer';
+import redactContactTokenLogArgs from '@lib/debug/redactContactTokenLogArgs';
 
 export enum LogTypes {
   None = 0,
@@ -140,6 +141,7 @@ export function logger(
   // level = LogLevels.log | LogLevels.warn | LogLevels.error | LogLevels.debug
 
   const log: Logger = function(...args: any[]) {
+    args = redactContactTokenLogArgs(args);
     capture(LogTypes.Log, prefix, args);
     return type & LogTypes.Log && console.log(style, dT(), prefix, /* getCallerFunctionName(), */ ...args);
   } as any;
@@ -148,6 +150,7 @@ export function logger(
     // group/groupEnd are console-grouping markers, not data — don't buffer them.
     const isGroup = method === 'group' || method === 'groupCollapsed' || method === 'groupEnd';
     log[method] = function(...args: any[]) {
+      args = redactContactTokenLogArgs(args);
       // Buffer capture is decoupled from the console `type` gate on purpose: in
       // production-with-?debug=1 the worker keeps `type` at Error-only (quiet
       // console) yet we still want the full timeline recorded. capture() self-

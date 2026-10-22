@@ -35,6 +35,10 @@ export default function wrapUrl(url: string, safe?: boolean) {
       onclick = 'invoice';
     } else if(/^\+/.test(fullPath) && !PHONE_NUMBER_REG_EXP.test(fullPath)) { // second regexp is for phone numbers (t.me/+38050...)
       onclick = 'joinchat';
+    } else if(path[0] === 'contact' && !prefix) {
+      // Keep malformed/expired profile links inside the app too: the contact
+      // handler reports them instead of resolving "contact" as a username.
+      onclick = 'contact';
     } else if(path[0]) switch(path[0]) {
       case 'm':
       case 'addlist':
