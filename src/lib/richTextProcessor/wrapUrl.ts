@@ -72,7 +72,7 @@ export default function wrapUrl(url: string, safe?: boolean) {
     /^\/[^/]+\/\d+/.test(parsedUrl.pathname)
   ) {
     onclick = 'im';
-  } else if((tgMatch = url.match(/^(?:tg|safelink):(?:\/\/)?(.+?)(?:\?|$)/i))) {
+  } else if((tgMatch = url.match(/^(?:tg|lwchat):(?:\/\/)?(.+?)(?:\?|$)/i))) {
     onclick = 'tg_' + tgMatch[1].split('/')[0] as any;
 
     switch(tgMatch[1]) {

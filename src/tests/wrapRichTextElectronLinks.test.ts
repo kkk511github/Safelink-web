@@ -114,7 +114,7 @@ describe('wrapRichText external links', () => {
     ['https://safelink.chat/contact/opaque-token', 'contact'],
     ['https://www.safelink.chat/contact/opaque-token', 'contact'],
     ['tg://contact?token=opaque-token', 'tg_contact'],
-    ['safelink://contact?token=opaque-token', 'tg_contact']
+    ['lwchat://contact?token=opaque-token', 'tg_contact']
   ])('renders a temporary profile URL with its native handler: %s', (url, handler) => {
     vi.stubGlobal(handler, vi.fn());
 

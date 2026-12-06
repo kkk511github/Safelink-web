@@ -123,7 +123,7 @@ describe('temporary profile links', () => {
     `https://safelink.chat/contact/${TOKEN}`,
     `https://www.safelink.chat/contact/${TOKEN}#ignored`,
     `tg://contact?token=${TOKEN}`,
-    `safelink://contact?token=${TOKEN}`,
+    `lwchat://contact?token=${TOKEN}`,
     `tg:contact?token=${TOKEN}`,
     `https://t.me/contact/${TOKEN}`
   ])('imports and opens the native profile for %s', async(url) => {
@@ -204,7 +204,7 @@ describe('temporary profile links', () => {
   it('handles a failed request without logging or opening the token', async() => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     users.response.mockRejectedValue({type: 'INTERNAL_SERVER_ERROR'});
-    await dispatchUrl(`safelink://contact?token=${TOKEN}`);
+    await dispatchUrl(`lwchat://contact?token=${TOKEN}`);
     expect(fixtures.toast).toHaveBeenCalledExactlyOnceWith({langPackKey: 'Error.AnError'});
     expect(log).not.toHaveBeenCalled();
     expect(openWindow).not.toHaveBeenCalled();
@@ -217,7 +217,7 @@ describe('temporary profile links', () => {
     'https://safelink.chat/contact/extra/path',
     'https://safelink.chat/contact/%E0%A4%A',
     'tg://contact',
-    'safelink://contact?token='
+    'lwchat://contact?token='
   ])('keeps a malformed profile URL inside the app: %s', async(url) => {
     await dispatchUrl(url);
     expect(users.invokeApiSingleProcess).not.toHaveBeenCalled();
